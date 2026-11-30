@@ -83,7 +83,7 @@ def incertidumbres(caso):
 
     a=(2*h)/(t**2)
     alpha=a/r0
-    T=masa*(g-a)
+    T=m_colgante*(g-a)
     omega=alpha*t
     Torque=T*r0
     L=masa*omega*(r0**2)
@@ -144,11 +144,22 @@ def incertidumbres(caso):
     dIteoricodalpha=-Torque/(alpha**2)
     inc_Iteorico=np.sqrt((dIteoricodTorque*inc_Torque)**2+(dIteoricodalpha*inc_alpha)**2)
 
-    return print(a)
+    fig, (ax1,ax2)=plt.subplots(2,1)
+
+    ax1.errorbar(alpha,Torque,xerr=inc_alpha,yerr=inc_Torque)
+    ax1.set(xlabel=r'$\alpha$',ylabel=r'τ',title=r'τ vs \alpha')
+    ax1.legend()
+    ax1.grid(True)
+    ax2.errorbar(t,I_teorico,xerr=inc_t,yerr=inc_Iteorico)
+    ax2.set(xlabel='t',ylabel='I',title='I vs t')
+    ax2.legend()
+    ax2.grid(True)
+    
+    plt.tight_layout()
+    plt.show()
+
+
 
 for i in range(1,10):
     incertidumbres(i)
 
-
-    
-    
