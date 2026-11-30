@@ -125,7 +125,7 @@ def incertidumbres(alambre):
     plt.grid(True)
     plt.legend()
     plt.ticklabel_format(axis='x', style='sci', scilimits=(-5, -5), useMathText=True)
-    #plt.show()
+    plt.show()
 
     # Cálculo Teórico
 
