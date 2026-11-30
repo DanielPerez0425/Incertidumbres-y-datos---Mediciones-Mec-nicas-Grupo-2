@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt 
 import pandas as pd
+from scipy.stats import linregress
 from pathlib import Path
 
 archivo_excel = Path(__file__).resolve().parent / "Laboratorio 9.xlsx"
@@ -87,7 +88,7 @@ def incertidumbres(caso):
     omega=alpha*t
     Torque=T*r0
     L=masa*omega*(r0**2)
-    I=(masa*(r0**2))*(g/a - 1)
+    I=(m_colgante*(r0**2))*(g/a - 1)
     I_teorico=Torque/alpha
 
     # Incertidumbres
@@ -144,21 +145,40 @@ def incertidumbres(caso):
     dIteoricodalpha=-Torque/(alpha**2)
     inc_Iteorico=np.sqrt((dIteoricodTorque*inc_Torque)**2+(dIteoricodalpha*inc_alpha)**2)
 
-    fig, (ax1,ax2)=plt.subplots(2,1)
 
-    ax1.errorbar(alpha,Torque,xerr=inc_alpha,yerr=inc_Torque)
-    ax1.set(xlabel=r'$\alpha$',ylabel=r'τ',title=r'τ vs \alpha')
+    m,b=np.polyfit(alpha,Torque,1)
+
+    ajuste=m*alpha+b
+
+    residuos = Torque - ajuste
+    N = len(Torque)
+    S_y = np.sqrt(np.sum(residuos**2) / (N - 2))
+    Sxx=np.sum((alpha-np.mean(alpha))**2)
+    suma_x_cuadrado = np.sum(alpha**2)
+    suma_x_cuadrado2 = (np.sum(alpha))**2
+    raiz=np.sqrt(N/((N*suma_x_cuadrado)-suma_x_cuadrado2))
+    inc_inercia = S_y * raiz
+    inc_Iajuste = S_y * np.sqrt(1/N + (alpha - np.mean(alpha))**2 / Sxx)
+    
+    fig, (ax1)=plt.subplots(1,1)
+
+    ax1.errorbar(alpha,Torque,xerr=inc_alpha,yerr=inc_Torque,label='Datos experimentales')
+    ax1.errorbar(alpha,ajuste,xerr=inc_alpha,yerr=inc_Iajuste,label='Ajuste lineal')
+    ax1.set(xlabel=r'$\alpha$',ylabel=r'τ',title=r'τ vs $\alpha$')
     ax1.legend()
     ax1.grid(True)
-    ax2.errorbar(t,I_teorico,xerr=inc_t,yerr=inc_Iteorico)
-    ax2.set(xlabel='t',ylabel='I',title='I vs t')
-    ax2.legend()
-    ax2.grid(True)
     
     plt.tight_layout()
     plt.show()
 
-
+    print(
+        f'{nombre}',
+        f'Momento de inercia:{m:.4f}',
+        f'Masa:{masa}kg',
+        f'Aceleraciones:{a}±{inc_a}',
+        f'Aceleraciones angulares:{alpha}±{inc_alpha}',
+        f'Tiempos de caida: {t}±{inc_t}',
+        f'Torques:{Torque}±{inc_Torque}')
 
 for i in range(1,10):
     incertidumbres(i)
