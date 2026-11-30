@@ -150,6 +150,10 @@ def incertidumbres(caso):
 
     ajuste=m*alpha+b
 
+    res = linregress(alpha, Torque)
+  
+    r2 = res.rvalue**2  
+
     residuos = Torque - ajuste
     N = len(Torque)
     S_y = np.sqrt(np.sum(residuos**2) / (N - 2))
@@ -162,23 +166,24 @@ def incertidumbres(caso):
     
     fig, (ax1)=plt.subplots(1,1)
 
+    inc_b = res.intercept_stderr
+
     ax1.errorbar(alpha,Torque,xerr=inc_alpha,yerr=inc_Torque,label='Datos experimentales')
-    ax1.errorbar(alpha,ajuste,xerr=inc_alpha,yerr=inc_Iajuste,label='Ajuste lineal')
-    ax1.set(xlabel=r'$\alpha$',ylabel=r'τ',title=r'τ vs $\alpha$')
+    ax1.errorbar(alpha,ajuste,xerr=inc_alpha,yerr=inc_Iajuste,label=f'Ajuste lineal con $R^2={r2:.4f}$')
+    ax1.set(xlabel=r'$\alpha$',ylabel=r'τ',title=f'{nombre} con I={m:.4f}$kgm^2$')
     ax1.legend()
     ax1.grid(True)
     
     plt.tight_layout()
     plt.show()
-
-    print(
-        f'{nombre}',
-        f'Momento de inercia:{m:.4f}',
-        f'Masa:{masa}kg',
-        f'Aceleraciones:{a}±{inc_a}',
-        f'Aceleraciones angulares:{alpha}±{inc_alpha}',
-        f'Tiempos de caida: {t}±{inc_t}',
-        f'Torques:{Torque}±{inc_Torque}')
+    return print(
+                f'{nombre}',
+                f'Momento de inercia:{m:.4f}',
+                f'Masa:{masa}kg',
+                f'Aceleraciones:{a}±{inc_a}',
+                f'Aceleraciones angulares:{alpha}±{inc_alpha}',
+                f'Tiempos de caida: {t}±{inc_t}',
+                f'Torques:{Torque}±{inc_Torque}')
 
 for i in range(1,10):
     incertidumbres(i)
